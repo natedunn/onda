@@ -466,7 +466,9 @@
 			filter: grayscale(1) contrast(30) invert(1);
 		}
 	}
+	/* Modals sit just inside the layout column (72rem in __root.tsx). */
 	.add-panel {
+		width: min(68rem, calc(100% - 2.5rem));
 		animation: rise 180ms ease-out both;
 	}
 	/* Keep the page from scrolling under an open modal. */
