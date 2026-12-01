@@ -8,6 +8,8 @@
 set -eu
 cloud="$1"
 url="$2"
+root="$(git rev-parse --show-toplevel)"
+cd "$root/packages/backend"
 
 i=0
 until curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$cloud/version"; do

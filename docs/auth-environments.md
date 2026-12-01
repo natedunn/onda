@@ -217,3 +217,46 @@ on the consent screen:
       terms `https://onda.club/terms`, authorized domain `onda.club`, logo
       (`onda-logo-120.png`)
 - [ ] Audience → **Publish app**; then brand verification in Verification Center
+
+## iOS Native Sign-In (Apple & Google)
+
+App Store Review Guideline 4.8 requires **Sign in with Apple** whenever an iOS
+app offers third-party sign-in. Onda iOS uses native ID-token sign-in for Apple
+and Google (matching `natedunn/rama`), verified server-side via
+`nativeSignIn:signInWithIdToken` so accounts join cleanly with web sign-ins by
+verified email.
+
+### Google iOS OAuth client (not yet created)
+
+In the existing `Onda` project on console.cloud.google.com → **Google Auth
+Platform → Clients → Create client**:
+
+- Application type: **iOS**
+- Name: `Onda iOS`
+- Bundle ID: `club.onda` (the same client also serves `club.onda.dev` in dev)
+
+Copy the resulting Client ID (`<id>.apps.googleusercontent.com`) and reversed
+URL scheme (`com.googleusercontent.apps.<id>`) into
+`apps/apple/Config/Shared.xcconfig` (`ONDA_GOOGLE_CLIENT_ID` and
+`ONDA_GOOGLE_URL_SCHEME`), and set `AUTH_GOOGLE_IOS_CLIENT_IDS` on every Convex
+deployment (`grandiose-yak-969`, preview defaults, `nate-dunn:onda:staging`,
+`laudable-gecko-621`).
+
+### Sign in with Apple (Team `58S75P48NT`)
+
+In developer.apple.com → **Certificates, Identifiers & Profiles**:
+
+1. **App IDs:** Xcode automatic signing creates `club.onda` (Release) and
+   `club.onda.dev` (Debug) with **Sign in with Apple** enabled.
+2. **Services ID (for web):** Register `club.onda.web` (prod) and
+   `club.onda.dev.web` (dev), enable **Sign in with Apple**, set domains
+   (`onda.club` / `gateway.onda.club` and `gateway-dev.onda.club`) and return
+   URLs (`https://gateway.onda.club/oauth/apple/callback` and
+   `https://gateway-dev.onda.club/oauth/apple/callback`).
+3. **Key:** Create a Sign in with Apple key (`.p8`), save its Key ID and private
+   key.
+4. **Convex env vars:**
+   - `AUTH_APPLE_CLIENT_ID`, `AUTH_APPLE_TEAM_ID` (`58S75P48NT`),
+     `AUTH_APPLE_KEY_ID`, `AUTH_APPLE_PRIVATE_KEY`, `AUTH_APPLE_CALLBACK_URL`
+   - `AUTH_APPLE_APP_IDS`: `club.onda,club.onda.dev` on dev/preview/staging,
+     `club.onda` on production.

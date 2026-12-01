@@ -1,0 +1,96 @@
+# XcodeGen spec. The .xcodeproj is generated from this (`pnpm apple`) and not
+# committed, so edit this file, never the project.
+name: Onda
+options:
+  bundleIdPrefix: club.onda
+  # ConvexMobile's prebuilt library targets 26.2.
+  deploymentTarget:
+    iOS: "26.2"
+  createIntermediateGroups: true
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5"
+    # One version covers every platform: `pnpm apple:testflight` sets these
+    # from package.json's version and the UTC build time (always higher).
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  ConvexMobile:
+    url: https://github.com/get-convex/convex-swift
+    exactVersion: 0.8.2
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    exactVersion: 10.1.0
+targets:
+  Onda:
+    type: application
+    platform: iOS
+    sources:
+      - path: Onda
+    dependencies:
+      - package: ConvexMobile
+      - package: GoogleSignIn
+        product: GoogleSignIn
+    entitlements:
+      path: Onda/Resources/Onda.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
+    info:
+      path: Onda/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: $(ONDA_APP_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Only HTTPS and Apple's own encryption: skips export compliance prompts.
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations~iphone: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          [
+            UIInterfaceOrientationPortrait,
+            UIInterfaceOrientationPortraitUpsideDown,
+            UIInterfaceOrientationLandscapeLeft,
+            UIInterfaceOrientationLandscapeRight,
+          ]
+        OndaConvexURL: $(ONDA_CONVEX_URL)
+        OndaStagingURL: $(ONDA_STAGING_URL)
+        OndaSiteURL: $(ONDA_SITE_URL)
+        GIDClientID: $(ONDA_GOOGLE_CLIENT_ID)
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [$(ONDA_GOOGLE_URL_SCHEME)]
+        # Local backends run plain http on 127.0.0.1.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        NSLocalNetworkUsageDescription: Onda connects to a local development server on your network while testing.
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ONDA_BUNDLE_ID)
+        PRODUCT_NAME: Onda
+        GENERATE_INFOPLIST_FILE: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+  OndaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: OndaTests
+    dependencies:
+      - target: Onda
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(ONDA_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Onda:
+    build:
+      targets:
+        Onda: all
+    test:
+      targets:
+        - OndaTests
