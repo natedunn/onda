@@ -199,7 +199,7 @@ function AddItem({
 	};
 
 	return (
-		<div className="add-panel halftone relative isolate mx-auto mt-5 mb-10 sm:mt-[12vh] w-[min(38rem,calc(100%-2.5rem))]">
+		<div className="add-panel halftone relative isolate mx-auto mt-5 mb-10 sm:mt-[12vh]">
 			<div className="border border-[color-mix(in_oklab,var(--ink)_30%,var(--paper))] bg-paper">
 				<div className="flex items-center gap-3 px-4 pt-4">
 					<label className="flex items-center gap-2">
