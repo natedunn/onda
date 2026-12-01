@@ -226,7 +226,7 @@ function ListPage() {
 				) : editing ? (
 					<EditItems items={items} ranked={list.ranked} />
 				) : layout === "grid-sm" || layout === "grid" || layout === "grid-lg" ? (
-					<GridItems items={items} ranked={list.ranked} mixed={mixed} size={GRID_SIZES[layout]} />
+					<GridItems items={items} ranked={list.ranked} mixed={mixed} size={GRID_SIZES[layout]} isOwner={isOwner} />
 				) : layout === "list-lg" ? (
 					<JournalItems items={items} ranked={list.ranked} mixed={mixed} />
 				) : layout === "minimal" ? (
@@ -415,7 +415,19 @@ const GRID_SIZES = {
 
 type GridSize = (typeof GRID_SIZES)[keyof typeof GRID_SIZES];
 
-function GridItems({ items, ranked, mixed, size }: { items: Item[]; ranked: boolean; mixed: boolean; size: GridSize }) {
+function GridItems({
+	items,
+	ranked,
+	mixed,
+	size,
+	isOwner,
+}: {
+	items: Item[];
+	ranked: boolean;
+	mixed: boolean;
+	size: GridSize;
+	isOwner: boolean;
+}) {
 	// The grids leave the note out, so the art and title open the item in a modal instead.
 	const [open, setOpen] = useState<number | null>(null);
 	return (
@@ -457,6 +469,7 @@ function GridItems({ items, ranked, mixed, size }: { items: Item[]; ranked: bool
 			<ItemDialog
 				item={open === null ? null : (items[open] ?? null)}
 				rank={ranked && open !== null ? open + 1 : undefined}
+				isOwner={isOwner}
 				onClose={() => setOpen(null)}
 			/>
 		</>
