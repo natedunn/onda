@@ -1,0 +1,35 @@
+// Settings every build shares. Per-machine values (team override, local
+// backend URL) go in Local.xcconfig, written by `pnpm apple` and not committed.
+
+// Paid Apple Developer account team. Local.xcconfig can override it.
+DEVELOPMENT_TEAM = 58S75P48NT
+
+// Releases are club.onda; development builds are club.onda.dev, so both can
+// sit on one phone side by side.
+ONDA_BUNDLE_ID = club.onda.dev
+ONDA_BUNDLE_ID[config=Release] = club.onda
+
+ONDA_APP_NAME = Onda (dev)
+ONDA_APP_NAME[config=Release] = Onda
+
+// Google sign-in: fill in the "Onda iOS" client ID and reversed URL scheme
+// once created in Google Auth Platform (docs/auth-environments.md).
+ONDA_GOOGLE_CLIENT_ID =
+ONDA_GOOGLE_URL_SCHEME = club.onda.google-unset
+
+// Production backend. "//" starts a comment in xcconfig, hence $().
+ONDA_CONVEX_URL = https:/$()/laudable-gecko-621.convex.cloud
+ONDA_SITE_URL = https:/$()/onda.club
+
+// Development builds can also sign in to staging (the sign-in screen's Backend
+// choice). Fill in https:/$()/<staging-deployment>.convex.cloud once
+// `nate-dunn:onda:staging` is created (docs/release.md). Never in Release.
+ONDA_STAGING_URL =
+ONDA_STAGING_URL[config=Release] =
+
+#include? "Local.xcconfig"
+
+// Release builds (TestFlight, App Store) always talk to production, whatever
+// Local.xcconfig points development builds at. Set after the include so it wins.
+ONDA_CONVEX_URL[config=Release] = https:/$()/laudable-gecko-621.convex.cloud
+ONDA_SITE_URL[config=Release] = https:/$()/onda.club

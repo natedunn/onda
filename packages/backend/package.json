@@ -1,0 +1,27 @@
+{
+	"name": "@onda/backend",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "convex dev",
+		"typecheck": "tsc --noEmit -p convex",
+		"check": "tsc --noEmit -p convex"
+	},
+	"exports": {
+		"./api": "./convex/_generated/api.js",
+		"./dataModel": "./convex/_generated/dataModel.d.ts",
+		"./releases": "./convex/releases.ts",
+		"./shared/*": "./convex/shared/*.ts"
+	},
+	"dependencies": {
+		"@convex-dev/auth": "2.0.0",
+		"@resvg/resvg-js": "^2.6.2",
+		"convex": "^1.48.0",
+		"satori": "^0.62.0"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.5",
+		"typescript": "^5.9.3"
+	}
+}

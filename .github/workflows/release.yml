@@ -1,0 +1,63 @@
+name: Release
+
+# After a release merges into main (Workers Builds deploys production from the
+# same push): tag v<version> and publish the GitHub release, its notes being
+# that version's CHANGELOG.md section. Then bring staging up to main, so a
+# hotfix (or the release merge commit itself) is never missing from it.
+# See docs/release.md.
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already released; nothing to publish."
+            exit 0
+          fi
+          # The section without its "Released <date>" line: GitHub dates releases itself.
+          awk -v v="## $version" '$0==v{on=1;next} /^## /{on=0} on && !/^Released [0-9-]+$/' CHANGELOG.md > notes.md
+          if ! grep -q '^- ' notes.md; then
+            echo "::warning::CHANGELOG.md has no entries for $version; not releasing it."
+            exit 0
+          fi
+          gh release create "v$version" --target "$GITHUB_SHA" --title "Onda $version" --notes-file notes.md --latest
+
+      - name: Bring staging up to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git rev-parse -q --verify refs/remotes/origin/staging >/dev/null; then
+            echo "No staging branch yet: starting it from main."
+            git push origin "$GITHUB_SHA:refs/heads/staging"
+            exit 0
+          fi
+          git checkout -B staging origin/staging
+          if git merge --ff-only origin/main || git merge --no-edit origin/main; then
+            git push origin staging
+          else
+            git merge --abort
+            gh pr create --base staging --head main --title "Merge main into staging" \
+              --body "main has changes staging doesn't, and they conflict. Resolve and merge (a merge commit) so the next release includes them." \
+              || echo "A pull request main -> staging is already open."
+          fi

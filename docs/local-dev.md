@@ -10,8 +10,8 @@ served through [Portless](https://github.com/vercel-labs/portless):
 
 `<folder>` is the worktree's folder name, lowercased, with a leading `onda-`
 dropped (`../onda-lists` → `lists.onda.localhost`). Each checkout keeps its own
-data in `.convex/local/default/`, so worktrees never share a database. Run as
-many as you like at once.
+data in `packages/backend/.convex/local/default/`, so worktrees never share a
+database. Run as many as you like at once.
 
 ## A new worktree
 
@@ -69,12 +69,14 @@ checkout's `.convex/local` to reseed, which also wipes its data.
 - Portless's proxy runs on port 1355, shared with other projects (Kino). It
   starts on its own and needs no sudo. If the browser warns about the
   certificate, run `portless trust` once.
-- `scripts/dev.sh` writes the checkout's `CONVEX_DEPLOYMENT` and
-  `VITE_CONVEX_*` into `.env.local` before starting anything; other lines are
-  kept. (If Convex wrote them later, Vite would restart, and the Cloudflare
-  plugin can crash on that restart.)
+- `scripts/dev.sh` writes `CONVEX_DEPLOYMENT` to `packages/backend/.env.local`
+  and `VITE_CONVEX_*` to `apps/web/.env.local` before starting anything; other
+  lines are kept. (If Convex wrote them later, Vite would restart, and the
+  Cloudflare plugin can crash on that restart.)
 - A checkout's backend is recognised by its data folder (`--local-storage
-  <checkout>/.convex/local/default/…` in its command line). `pnpm dev` stops
+  <checkout>/packages/backend/.convex/local/default/…` in its command line). `pnpm dev` stops
   one left behind by a crashed run, refuses to start if the checkout is
   already running elsewhere, and stops its backend when it exits.
 - Removing a worktree (`git worktree remove`) removes its data with it.
+- To run the iOS app against this local backend, run `pnpm apple` in another
+  terminal (see `apps/apple/README.md`).
