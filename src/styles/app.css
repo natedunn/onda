@@ -443,6 +443,8 @@
 		backdrop-filter: grayscale(0.6);
 	}
 	.add-backdrop {
+		/* More paper over the page than .page-backdrop, so its dots and art sit back. */
+		background: color-mix(in oklab, var(--paper) 85%, transparent);
 		animation: fade-in 160ms ease-out both;
 	}
 	.add-backdrop-dots,
@@ -464,6 +466,13 @@
 			mix-blend-mode: screen;
 			opacity: 0.12;
 			filter: grayscale(1) contrast(30) invert(1);
+		}
+	}
+	/* Fainter behind a modal: there they fill the whole screen around the panel. */
+	.add-backdrop-dots {
+		opacity: 0.035;
+		@variant dark {
+			opacity: 0.025;
 		}
 	}
 	/* Modals sit just inside the layout column (72rem in __root.tsx). */
