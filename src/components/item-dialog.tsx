@@ -110,7 +110,7 @@ function Details({
 		<div className="add-panel halftone relative isolate mx-auto mt-5 mb-10 sm:mt-[12vh]">
 			<div className="border border-[color-mix(in_oklab,var(--ink)_30%,var(--paper))] bg-paper p-5 sm:p-7">
 				<div className="flex flex-col gap-5 sm:flex-row sm:gap-7">
-					<Art image={record.image} kind={record.kind} alt="" sizes="200px" priority className="w-32 shrink-0 sm:w-50" />
+					<Art image={record.image} kind={record.kind} alt="" sizes="200px" priority className="w-32 shrink-0 self-start sm:w-50" />
 					<div className="min-w-0 flex-1">
 						<div className="flex items-start gap-3">
 							{rank !== undefined && (
